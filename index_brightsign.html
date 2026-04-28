@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Portal</title>
+  <style>
+  /* ── Reset ─────────────────────────────────────────────── */
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    /* Prevent text-selection highlight on touch-kiosk taps */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    background: #E8E0CA;
+    font-family: Arial, Helvetica, sans-serif;
+    /* Remove tap highlight flash on BrightSign Chromium touch events */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Centering via table-cell (safe on all BrightSign Chromium) ── */
+  .page-outer {
+    display: table;
+    width: 100%;
+    height: 100%;
+  }
+  .page-inner {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+    padding: 32px 40px;
+  }
+
+  /* ── Card ───────────────────────────────────────────────── */
+  .card {
+    display: inline-block;
+    text-align: left;
+    background: #ffffff;
+    -webkit-border-radius: 20px;
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ── Logo area ──────────────────────────────────────────── */
+  .logo-area { text-align: center; margin-bottom: 28px; }
+  .logo-circle {
+    display: inline-block;
+    width: 56px; height: 56px;
+    background: #8D4D39;
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+    line-height: 56px;
+    text-align: center;
+    vertical-align: top;
+    margin-bottom: 12px;
+  }
+  .logo-circle svg {
+    width: 28px; height: 28px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+  .logo-area h1 { font-size: 20px; font-weight: bold; color: #000000; }
+  .logo-area p  { font-size: 13px; color: #666666; margin-top: 4px; }
+
+  /* ── Code slots ─────────────────────────────────────────── */
+  .login-label {
+    font-size: 11px; font-weight: bold; color: #555555;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    margin-bottom: 10px; text-align: center;
+  }
+  .code-slots { text-align: center; margin-bottom: 20px; white-space: nowrap; }
+  .slot {
+    display: inline-block;
+    width: 56px; height: 58px;
+    margin: 0 4px;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
+    border: 2px solid #D5C8B8;
+    background: #F5F0E8;
+    font-size: 22px; font-weight: bold; color: #000000;
+    text-align: center;
+    line-height: 54px; /* (58px height - 2×2px border) */
+    vertical-align: top;
+  }
+  .slot.active { border-color: #8D4D39; background: #ffffff; }
+
+  /* ── Keyboard ───────────────────────────────────────────── */
+  .keyboard-section {
+    background: #E8E0CA;
+    -webkit-border-radius: 14px;
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+  }
+  .kb-section-label {
+    text-align: center; font-size: 10px; font-weight: bold;
+    color: #7A6A58; letter-spacing: 0.8px; text-transform: uppercase;
+    margin: 8px 0 6px;
+  }
+  .kb-row {
+    text-align: center;
+    margin-bottom: 5px;
+    white-space: nowrap;
+  }
+  .kb-key {
+    display: inline-block;
+    width: 9%;
+    height: 40px;
+    margin: 0 1px;
+    -webkit-border-radius: 7px;
+    border-radius: 7px;
+    border: 1px solid #C8B8A4;
+    background: #ffffff;
+    font-size: 13px; font-weight: bold; color: #000000;
+    cursor: pointer;
+    text-align: center;
+    line-height: 38px;
+    vertical-align: top;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 0;
+    /* Prevent double-tap zoom on touch screens */
+    touch-action: manipulation;
+  }
+  .num-key { width: 8%; }
+  .kb-key.disabled { opacity: 0.25; pointer-events: none; }
+  .kb-key.action-key {
+    background: #D9CEBE;
+    border-color: #C0AD99;
+    color: #4A3020;
+    font-size: 12px;
+    width: 70px;
+    margin: 0 4px;
+  }
+  .kb-divider { height: 1px; background: #D0C4B4; margin: 8px 0; }
+  .action-row { text-align: center; margin-top: 6px; }
+
+  /* ── Login button ────────────────────────────────────────── */
+  .login-btn {
+    display: block;
+    width: 100%; height: 48px; margin-top: 16px;
+    background: #8D4D39; color: #ffffff;
+    border: none;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
+    font-size: 15px; font-weight: bold;
+    font-family: Arial, Helvetica, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .login-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ── Feedback ────────────────────────────────────────────── */
+  .feedback { text-align: center; font-size: 12px; margin-top: 10px; min-height: 18px; color: #C0392B; }
+  .feedback.ok { color: #27AE60; font-size: 13px; font-weight: bold; }
+  </style>
+</head>
+<body>
+<div class="page-outer">
+  <div class="page-inner">
+    <div class="card">
+
+      <div class="logo-area">
+        <div class="logo-circle">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="8" width="20" height="14" rx="2" stroke="white" stroke-width="2"/>
+            <path d="M9 8V6a5 5 0 0 1 10 0v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="15" r="2" fill="white"/>
+          </svg>
+        </div>
+        <h1>Access Portal</h1>
+        <p>Enter your 5-character access code</p>
+      </div>
+
+      <div class="login-label">Your code</div>
+      <div class="code-slots" id="codeSlots">
+        <div class="slot" id="s0"></div>
+        <div class="slot" id="s1"></div>
+        <div class="slot" id="s2"></div>
+        <div class="slot" id="s3"></div>
+        <div class="slot" id="s4"></div>
+      </div>
+
+      <div class="keyboard-section">
+        <div class="kb-section-label" id="lblLetters">Letters</div>
+        <div class="kb-row" id="row1"></div>
+        <div class="kb-row" id="row2"></div>
+        <div class="kb-row" id="row3"></div>
+        <div class="kb-divider"></div>
+        <div class="kb-section-label" id="lblNumbers">Numbers</div>
+        <div class="kb-row" id="numRow"></div>
+        <div class="action-row">
+          <button class="kb-key action-key" id="btnDel">&#9003; Del</button>
+          <button class="kb-key action-key" id="btnClear">Clear</button>
+        </div>
+      </div>
+
+      <button class="login-btn" id="loginBtn" disabled="disabled">Sign In</button>
+      <div id="msg" class="feedback"></div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ * NOTE: Access codes are stored in plain text in this file.
+ * Anyone who can view the source can read the valid codes.
+ * For a production kiosk, move validation server-side or
+ * use a hashed comparison.
+ */
+try {
+  var USERS = ['AB123','XY456','JK789','MN001','LT345'];
+  var rows = [
+    ['A','B','C','D','E','F','G','H','I'],
+    ['J','K','L','M','N','O','P','Q','R'],
+    ['S','T','U','V','W','X','Y','Z']
+  ];
+
+  function buildKeys() {
+    var i, j, el, b;
+    for (i = 0; i < rows.length; i++) {
+      el = document.getElementById('row' + (i + 1));
+      for (j = 0; j < rows[i].length; j++) {
+        (function(c) {
+          b = document.createElement('button');
+          b.className = 'kb-key letter-key';
+          b.appendChild(document.createTextNode(c));
+          b.onclick = function() { handleChar(c); };
+          el.appendChild(b);
+        })(rows[i][j]);
+      }
+    }
+    var nr = document.getElementById('numRow');
+    for (var n = 0; n <= 9; n++) {
+      (function(num) {
+        b = document.createElement('button');
+        b.className = 'kb-key num-key';
+        b.appendChild(document.createTextNode(String(num)));
+        b.onclick = function() { handleChar(String(num)); };
+        nr.appendChild(b);
+      })(n);
+    }
+    document.getElementById('btnDel').onclick   = handleBackspace;
+    document.getElementById('btnClear').onclick = handleClear;
+    document.getElementById('loginBtn').onclick = handleLogin;
+  }
+
+  var code = [];
+
+  function updateSlots() {
+    var i, s, pos, wantLetter, wantNum, done;
+    for (i = 0; i < 5; i++) {
+      s = document.getElementById('s' + i);
+      s.innerHTML = '';
+      if (code[i]) { s.appendChild(document.createTextNode(code[i])); }
+      s.className = (i === code.length && code.length < 5) ? 'slot active' : 'slot';
+    }
+    pos        = code.length;
+    wantLetter = pos < 2;
+    wantNum    = (pos >= 2 && pos < 5);
+    done       = pos >= 5;
+
+    var letterKeys = document.getElementsByClassName('letter-key');
+    for (i = 0; i < letterKeys.length; i++) {
+      letterKeys[i].className = (wantNum || done)
+        ? 'kb-key letter-key disabled' : 'kb-key letter-key';
+    }
+    var numKeys = document.getElementsByClassName('num-key');
+    for (i = 0; i < numKeys.length; i++) {
+      numKeys[i].className = (wantLetter || done)
+        ? 'kb-key num-key disabled' : 'kb-key num-key';
+    }
+
+    document.getElementById('lblLetters').style.opacity = (wantNum || done)    ? '0.35' : '1';
+    document.getElementById('lblNumbers').style.opacity = (wantLetter || done) ? '0.35' : '1';
+    document.getElementById('loginBtn').disabled = (pos < 5);
+
+    var msgEl = document.getElementById('msg');
+    msgEl.innerHTML = '';
+    msgEl.className = 'feedback';
+  }
+
+  function handleChar(c) {
+    var pos = code.length;
+    if (pos >= 5) return;
+    if (pos < 2  && !/[A-Za-z]/.test(c)) return;
+    if (pos >= 2 && !/[0-9]/.test(c))    return;
+    code.push(c.toUpperCase());
+    updateSlots();
+  }
+
+  function handleBackspace() {
+    if (code.length) { code.pop(); updateSlots(); }
+  }
+
+  function handleClear() { code = []; updateSlots(); }
+
+  function handleLogin() {
+    var entered = code.join('');
+    var msgEl   = document.getElementById('msg');
+    var found   = false;
+    var i;
+    for (i = 0; i < USERS.length; i++) {
+      if (USERS[i] === entered) { found = true; break; }
+    }
+    if (found) {
+      msgEl.innerHTML = 'Access granted! Welcome.';
+      msgEl.className = 'feedback ok';
+      code = [];
+      setTimeout(function() {
+        updateSlots();
+        document.getElementById('msg').innerHTML = '';
+      }, 2000);
+    } else {
+      msgEl.innerHTML = 'Invalid code. Please try again.';
+      code = [];
+      setTimeout(function() { updateSlots(); }, 800);
+    }
+  }
+
+  buildKeys();
+  updateSlots();
+
+} catch(e) {
+  document.body.style.background = '#E8E0CA';
+  document.body.innerHTML = '<div style="padding:40px;font-family:Arial;font-size:16px;color:#333;">'
+    + '<b>JS Error:</b> ' + (e && e.message ? e.message : String(e)) + '</div>';
+}
+</script>
+</body>
+</html>
